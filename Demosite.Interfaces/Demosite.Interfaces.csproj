@@ -15,7 +15,7 @@
   </ItemGroup>
 
   <ItemGroup>
-    <PackageReference Include="QA.DotNetCore.Engine.QpData.Configuration" Version="3.2.22" />
+    <PackageReference Include="QA.DotNetCore.Engine.QpData.Configuration" Version="3.3.2" />
   </ItemGroup>
 
 </Project>

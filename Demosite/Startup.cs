@@ -34,6 +34,7 @@ using SixLaborsCaptcha.Mvc.Core;
 using System;
 using System.Linq;
 using System.Threading.Tasks;
+using QA.DotNetCore.Engine.QpData;
 
 namespace Demosite
 {
@@ -65,9 +66,8 @@ namespace Demosite
 
             services.AddLogging();
             var qpSettings = Configuration.GetSection("QpSettings").Get<QpSettings>();
-            if (!Enum.TryParse(qpSettings.DatabaseType, true, out DatabaseType dbType))
+            if (!Enum.TryParse(qpSettings.DatabaseType, true, out DatabaseType _))
             {
-                dbType = DatabaseType.SqlServer;
             }
             qpSettings.ConnectionString = Configuration.GetConnectionString("DatabaseQPPostgre");
             services.AddSingleton(qpSettings);
@@ -77,12 +77,15 @@ namespace Demosite
             //структура сайта виджетной платформы
             services.AddSiteStructureEngine(options =>
             {
+                options.SiteStructureCachePeriod = TimeSpan.FromMinutes(60);
+                options.QpSchemeCachePeriod = TimeSpan.FromMinutes(60);
+                options.SiteStructureCachingType = SiteStructureCachingType.Simple;
                 options.UseQpSettings(qpSettings);
                 options.TypeFinder.RegisterFromAssemblyContaining<RootPage, IAbstractItem>();
             });
 
             //ef контекст
-            services.AddScoped<NpgsqlConnection>(_ => new NpgsqlConnection(qpSettings.ConnectionString));
+            services.AddScoped(_ => new NpgsqlConnection(qpSettings.ConnectionString));
             services.AddScoped<IDbContext>(sp => PostgreQpDataContext.CreateWithStaticMapping(
                 qpSettings.IsStage
                 ? Quantumart.QP8.EntityFrameworkCore.Generator.Models.ContentAccess.Stage
@@ -121,17 +124,17 @@ namespace Demosite
             services.Configure<CacheSettings>(Configuration.GetSection("Cache"));
 
             services.AddScoped<CacheTagUtilities>();
-            var cascheTagService = services.AddCacheTagServices();
+            var cacheTagService = services.AddCacheTagServices();
             if (qpSettings.IsStage)
             {
-                cascheTagService.WithInvalidationByMiddleware(@"^.*\/.+\.[a-zA-Z0-9]+$");
+                cacheTagService.WithInvalidationByMiddleware(@"^.*\/.+\.[a-zA-Z0-9]+$");
             }
             else
             {
-                cascheTagService.WithInvalidationByTimer(TimeSpan.FromSeconds(15));
+                cacheTagService.WithInvalidationByTimer(TimeSpan.FromSeconds(15));
             }
             //включаем инвалидацию по кештегам QP
-            cascheTagService.WithCacheTrackers(invalidation =>
+            cacheTagService.WithCacheTrackers(invalidation =>
             {
                 //QpContentCacheTracker - уже реализованный ICacheTagTracker, который работает на базе механизма CONTENT_MODIFICATION из QP
                 invalidation.Register<QpContentCacheTracker>();
@@ -149,7 +152,7 @@ namespace Demosite
             var notificationIsActive = Configuration.GetSection("NewsNotificationServiceConfig").GetSection("NotificationServiceIsActive").Get<bool>();
             var newsNotificationServiceSettings = notificationIsActive
                 ? Configuration.GetSection("NewsNotificationServiceConfig").Get<EmailNotificationSettings>()
-                : new EmailNotificationSettings() { NotificationServiceIsActive = notificationIsActive };
+                : new EmailNotificationSettings() { NotificationServiceIsActive = false };
             if (newsNotificationServiceSettings.NotificationServiceIsActive)
             {
                 services.AddHostedService<EmailNotificationHostedService>();
@@ -167,7 +170,7 @@ namespace Demosite
             var captchaIsActive = Configuration.GetSection("CaptchaSettings").GetSection("IsActive").Get<bool>();
             CaptchaSettings captchaSettings = captchaIsActive
                 ? Configuration.GetSection("CaptchaSettings").Get<CaptchaSettings>()
-                : new CaptchaSettings() { IsActive = captchaIsActive };
+                : new CaptchaSettings() { IsActive = false };
             if (captchaSettings.IsActive)
             {
                 var colors = captchaSettings.GetColors();
@@ -179,7 +182,7 @@ namespace Demosite
                     x.MaxRotationDegrees = captchaSettings.MaxAngle;
                     x.NoiseRate = (ushort)captchaSettings.BackgroundNoiseLevel;
                     x.DrawLines = captchaSettings.DrawLineNoise;
-                    x.FontFamilies = new string[] { SystemFonts.Families.FirstOrDefault().Name };
+                    x.FontFamilies = new[] { SystemFonts.Families.FirstOrDefault().Name };
                     if (colors.Length > 0)
                     {
                         x.TextColor = colors;
@@ -230,7 +233,7 @@ namespace Demosite
             app.UseCacheTagsInvalidation();
 
             //активируем структуру сайта (добавляем в http-контекст структуру сайта)
-            app.UseSiteStructure();
+            app.UseSiteStructure(new ExcludePathChecker(new[] {"/json"}));
 
             app.UseRouting();
 

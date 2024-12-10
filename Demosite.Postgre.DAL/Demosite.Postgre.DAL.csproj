@@ -18,7 +18,7 @@
   </ItemGroup>
 
   <ItemGroup>
-    <PackageReference Include="QA.DotNetCore.Engine.QpData.Configuration" Version="3.2.22" />
+    <PackageReference Include="QA.DotNetCore.Engine.QpData.Configuration" Version="3.3.2" />
     <PackageReference Include="QP8.EntityFrameworkCore" Version="6.0.18" />
     <PackageReference Include="Quantumart.AspNetCore" Version="6.0.15" />
   </ItemGroup>
