@@ -1,4 +1,4 @@
-FROM mcr.microsoft.com/dotnet/sdk:6.0 AS build-env
+FROM mcr.microsoft.com/dotnet/sdk:8.0 AS build-env
 LABEL stage=intermediate
 
 WORKDIR /src
@@ -9,9 +9,9 @@ RUN dotnet restore
 COPY . .
 
 WORKDIR /src/Demosite
-RUN dotnet publish "Demosite.csproj" -c Release -o /app/out -f net6.0
+RUN dotnet publish "Demosite.csproj" -c Release -o /app/out -f net8.0
 
-FROM mcr.microsoft.com/dotnet/aspnet:6.0 AS base
+FROM mcr.microsoft.com/dotnet/aspnet:8.0 AS base
 
 ARG SERVICE_NAME
 ENV SERVICE_NAME=${SERVICE_NAME:-QA.Engine.Demosite}
@@ -25,4 +25,4 @@ RUN mkdir -p /usr/share/fonts/truetype/
 RUN install -m644 Marlboro.ttf /usr/share/fonts/truetype/
 COPY --from=build-env /app/out .
 EXPOSE 80
-ENTRYPOINT ["dotnet", "Demosite.dll"]
+ENTRYPOINT ["dotnet", "Demosite.dll", "--urls", "http://*:80"]
