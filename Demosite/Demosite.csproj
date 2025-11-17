@@ -7,13 +7,13 @@
 
   <ItemGroup>
     <PackageReference Include="BuildBundlerMinifier" Version="3.2.449" />
-    <PackageReference Include="Microsoft.CodeAnalysis.Common" Version="4.1.0" />
-    <PackageReference Include="Microsoft.CodeAnalysis.CSharp" Version="4.1.0" />
-    <PackageReference Include="Microsoft.CodeAnalysis.Workspaces.Common" Version="4.1.0" />
+    <PackageReference Include="Microsoft.CodeAnalysis.Common" Version="4.11.0" />
+    <PackageReference Include="Microsoft.CodeAnalysis.CSharp" Version="4.11.0" />
+    <PackageReference Include="Microsoft.CodeAnalysis.Workspaces.Common" Version="4.11.0" />
     <PackageReference Include="NLog.Web.AspNetCore" Version="5.1.4" />
-    <PackageReference Include="QA.DotNetCore.Engine.AbTesting.Configuration" Version="3.3.2" />
-    <PackageReference Include="QA.DotNetCore.Engine.OnScreen" Version="3.3.2" />
-    <PackageReference Include="QA.DotNetCore.Engine.QpData.Configuration" Version="3.3.2" />
+    <PackageReference Include="QA.DotNetCore.Engine.AbTesting.Configuration" Version="3.5.0" />
+    <PackageReference Include="QA.DotNetCore.Engine.OnScreen" Version="3.5.0" />
+    <PackageReference Include="QA.DotNetCore.Engine.QpData.Configuration" Version="3.5.0" />
     <PackageReference Include="SixLaborsCaptcha.Mvc.Core" Version="0.2.2" />
   </ItemGroup>
 
