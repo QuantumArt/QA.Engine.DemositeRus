@@ -1,3 +1,14 @@
+FROM node:20-bullseye as front-builder
+RUN	npm install gulp cross-env -g
+WORKDIR /src
+COPY ["Demosite/package.json", "Demosite/package-lock.json", "Demosite/"]
+
+WORKDIR /src/Demosite
+RUN npm ci
+COPY ["Demosite", "/src/Demosite/"]
+RUN node ./node_modules/gulp/bin/gulp.js --color --gulpfile gulpfile.js build-js
+RUN node ./node_modules/gulp/bin/gulp.js --color --gulpfile gulpfile.js build-css
+
 FROM mcr.microsoft.com/dotnet/sdk:8.0 AS build-env
 LABEL stage=intermediate
 
@@ -9,6 +20,7 @@ RUN dotnet restore
 COPY . .
 
 WORKDIR /src/Demosite
+COPY --from=front-builder /src/Demosite/wwwroot /src/Demosite/wwwroot
 RUN dotnet publish "Demosite.csproj" -c Release -o /app/out -f net8.0
 
 FROM mcr.microsoft.com/dotnet/aspnet:8.0 AS base
