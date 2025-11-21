@@ -6,8 +6,7 @@ COPY ["Demosite/package.json", "Demosite/package-lock.json", "Demosite/"]
 WORKDIR /src/Demosite
 RUN npm ci
 COPY ["Demosite", "/src/Demosite/"]
-RUN node ./node_modules/gulp/bin/gulp.js --color --gulpfile gulpfile.js build-js
-RUN node ./node_modules/gulp/bin/gulp.js --color --gulpfile gulpfile.js build-css
+RUN npm run build
 
 FROM mcr.microsoft.com/dotnet/sdk:8.0 AS build-env
 LABEL stage=intermediate
