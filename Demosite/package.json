@@ -4,6 +4,9 @@
   "description": "",
   "main": "index.js",
   "scripts": {
+    "build-js": "gulp --color --gulpfile gulpfile.js build-js",
+    "build-css": "gulp --color --gulpfile gulpfile.js build-css",
+    "build": "npm run build-js && npm run build-css",
     "test": "echo \"Error: no test specified\" && exit 1"
   },
   "author": "",
