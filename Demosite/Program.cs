@@ -1,8 +1,10 @@
 using Microsoft.AspNetCore;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.Extensions.Logging;
+using NLog;
 using NLog.Web;
 using System;
+using LogLevel = Microsoft.Extensions.Logging.LogLevel;
 
 namespace Demosite
 {
@@ -11,7 +13,10 @@ namespace Demosite
         public static void Main(string[] args)
         {
             // NLog: setup the logger first to catch all errors
-            var logger = NLogBuilder.ConfigureNLog("nlog.config").GetCurrentClassLogger();
+            LogManager.Setup().LoadConfigurationFromFile("nlog.config");
+            AppContext.SetSwitch("Npgsql.EnableLegacyTimestampBehavior", true);
+            AppContext.SetSwitch("Npgsql.EnableStoredProcedureCompatMode", true);
+            var logger = LogManager.GetCurrentClassLogger();
             try
             {
                 logger.Debug("init main");

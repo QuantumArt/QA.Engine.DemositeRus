@@ -1,4 +1,4 @@
-FROM node:20-bullseye as front-builder
+FROM node:24-bookworm as front-builder
 RUN	npm install gulp cross-env -g
 WORKDIR /src
 COPY ["Demosite/package.json", "Demosite/package-lock.json", "Demosite/"]
@@ -8,7 +8,7 @@ RUN npm ci
 COPY ["Demosite", "/src/Demosite/"]
 RUN npm run build
 
-FROM mcr.microsoft.com/dotnet/sdk:8.0 AS build-env
+FROM mcr.microsoft.com/dotnet/sdk:10.0 AS build-env
 LABEL stage=intermediate
 
 WORKDIR /src
@@ -20,9 +20,9 @@ COPY . .
 
 WORKDIR /src/Demosite
 COPY --from=front-builder /src/Demosite/wwwroot /src/Demosite/wwwroot
-RUN dotnet publish "Demosite.csproj" -c Release -o /app/out -f net8.0
+RUN dotnet publish "Demosite.csproj" -c Release -o /app/out -f net10.0
 
-FROM mcr.microsoft.com/dotnet/aspnet:8.0 AS base
+FROM mcr.microsoft.com/dotnet/aspnet:10.0 AS base
 
 ARG SERVICE_NAME
 ENV SERVICE_NAME=${SERVICE_NAME:-QA.Engine.Demosite}

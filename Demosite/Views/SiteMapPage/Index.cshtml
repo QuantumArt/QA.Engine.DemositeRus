@@ -10,7 +10,7 @@
       @if (item.Children.Any())
       {
         <li>
-          <a @Html.Raw(item.Children.Any() || isHighLvl ? "class='unordered-list__title'" : "") href=@item.Href>@item.Title</a>
+          <a class="@(item.Children.Any() || isHighLvl ? "unordered-list__title" : null)" href="@item.Href">@item.Title</a>
           @{isHighLvl = false;}
           @ShowTree(item.Children)(null)
         </li>
@@ -18,7 +18,7 @@
       else
       {
         <li class="last-li-mapsite">
-          <a @Html.Raw(item.Children.Any() || isHighLvl ? "class='unordered-list__title'" : "") href=@item.Href>@item.Title</a>
+          <a class="@(item.Children.Any() || isHighLvl ? "unordered-list__title" : null)" href="@item.Href">@item.Title</a>
         </li>
       }
 
