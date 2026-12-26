@@ -1,4 +1,4 @@
-FROM node:20-bullseye as front-builder
+FROM node:24-bookworm as front-builder
 RUN	npm install gulp cross-env -g
 WORKDIR /src
 COPY ["Demosite/package.json", "Demosite/package-lock.json", "Demosite/"]
