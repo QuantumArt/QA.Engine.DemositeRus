@@ -10,8 +10,8 @@ namespace Demosite.Infrastructure.TagHelpers;
 /// <summary>
 /// <see cref="ITagHelper"/> implementation targeting &lt;use&gt; elements that supports file versioning.
 /// </summary>
-[HtmlTargetElement(Attributes = HREF_ATTRIBUTE_NAME, TagStructure = TagStructure.WithoutEndTag)]
-[HtmlTargetElement(Attributes = LEGACY_HREF_ATTRIBUTE_NAME, TagStructure = TagStructure.WithoutEndTag)]
+[HtmlTargetElement("use", Attributes = HREF_ATTRIBUTE_NAME, TagStructure = TagStructure.WithoutEndTag)]
+[HtmlTargetElement("use", Attributes = LEGACY_HREF_ATTRIBUTE_NAME, TagStructure = TagStructure.WithoutEndTag)]
 public class UseTagHelper : UrlResolutionTagHelper
 {
     private const string HREF_ATTRIBUTE_NAME = "href";
